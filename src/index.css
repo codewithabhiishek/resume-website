@@ -2,16 +2,16 @@
 
 :root {
   /* Option A: Warm Light (Default) */
-  --bg: #F5F3EE;
-  --surface: #FFFFFF;
-  --surface-alt: #FAF9F6;
-  --border: #E7E4DC;
-  --border-strong: #D5D0C5;
-  --text: #1C1C1C;
-  --muted: #6B6B6B;
-  --accent: #1F2A44;
-  --accent-ink: #FFFFFF;
-  --status-dot: #3F8F6B;
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --surface-alt: #faf9f6;
+  --border: #e7e4dc;
+  --border-strong: #d5d0c5;
+  --text: #1c1c1c;
+  --muted: #6b6b6b;
+  --accent: #1f2a44;
+  --accent-ink: #ffffff;
+  --status-dot: #3f8f6b;
   --status-bg: rgba(63, 143, 107, 0.1);
 }
 
@@ -32,7 +32,12 @@
 
 html,
 body {
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family:
+    "Inter",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
   background-color: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -74,7 +79,10 @@ button:focus-visible {
 
 /* Quiet outline button transitions */
 .btn-quiet {
-  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
 }
 .btn-quiet:hover:not(:disabled) {
   border-color: var(--accent) !important;
@@ -82,7 +90,10 @@ button:focus-visible {
 
 /* Primary Download CTA */
 .btn-download-editorial {
-  transition: transform 150ms ease, box-shadow 180ms ease, opacity 150ms ease;
+  transition:
+    transform 150ms ease,
+    box-shadow 180ms ease,
+    opacity 150ms ease;
 }
 .btn-download-editorial:hover:not(:disabled) {
   transform: translateY(-1px);
@@ -157,19 +168,22 @@ button:focus-visible {
     display: none !important;
   }
 
+  .print-root,
   .print-stage {
     padding: 0 !important;
     margin: 0 !important;
     background: #ffffff !important;
     display: block !important;
     overflow: visible !important;
+    width: 210mm !important;
     height: auto !important;
   }
 
-  .a4-scale-wrapper {
+  .a4-scale-wrapper,
+  .a4-scale-inner {
     transform: none !important;
     width: 210mm !important;
-    height: 297mm !important;
+    height: auto !important;
     margin: 0 !important;
   }
 
@@ -179,6 +193,7 @@ button:focus-visible {
     border: none !important;
     width: 210mm !important;
     min-height: 297mm !important;
+    padding: 32px 42px !important;
     margin: 0 !important;
   }
 }

@@ -145,6 +145,11 @@ export default function App() {
                   node.remove();
                 }
               });
+            const clonedInner = doc.querySelector(".a4-scale-inner") as HTMLElement | null;
+            if (clonedInner) {
+              clonedInner.style.transform = "none";
+              clonedInner.style.width = `${A4_WIDTH}px`;
+            }
             const clonedSheet = doc.getElementById("resume-a4-sheet");
             if (clonedSheet) {
               clonedSheet.style.transform = "none";
@@ -281,7 +286,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row ${
+      className={`print-root min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row ${
         chromeTheme === "dark" ? "chrome-dark" : ""
       }`}
       style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}
@@ -433,6 +438,7 @@ export default function App() {
           }
         >
           <div
+            className="a4-scale-inner"
             style={
               isDesktop
                 ? {
