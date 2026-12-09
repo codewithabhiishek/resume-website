@@ -22,12 +22,14 @@ export default function App() {
   const previewAreaRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  // Default = Option A (Warm Light), toggle = Option B (Soft Dark)
+  // Default = Static Black / Charcoal, toggle = Warm Light
   const [chromeTheme, setChromeTheme] = useState<"light" | "dark">(() => {
     try {
-      return localStorage.getItem("resume.chrome.editorial") === "dark" ? "dark" : "light";
+      return localStorage.getItem("resume.chrome.editorial") === "light"
+        ? "light"
+        : "dark";
     } catch {
-      return "light";
+      return "dark";
     }
   });
   const [isDownloading, setIsDownloading] = useState(false);
@@ -60,7 +62,10 @@ export default function App() {
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", chromeTheme === "light" ? "#F5F3EE" : "#111214");
+      meta.setAttribute(
+        "content",
+        chromeTheme === "light" ? "#F5F3EE" : "#0A0A0B",
+      );
     }
   }, [chromeTheme]);
 
@@ -68,7 +73,10 @@ export default function App() {
     const area = previewAreaRef.current;
     const availW = (area ? area.clientWidth : window.innerWidth - 320) - 28;
     const availH = (area ? area.clientHeight : window.innerHeight) - 56;
-    return Math.max(0.45, Math.min(1.15, availW / A4_WIDTH, availH / A4_HEIGHT));
+    return Math.max(
+      0.45,
+      Math.min(1.15, availW / A4_WIDTH, availH / A4_HEIGHT),
+    );
   }, []);
 
   const computeFitWidthScale = useCallback(() => {
@@ -290,7 +298,10 @@ export default function App() {
             color: "var(--text)",
           }}
         >
-          <Check className="w-3.5 h-3.5" style={{ color: "var(--status-dot)" }} />
+          <Check
+            className="w-3.5 h-3.5"
+            style={{ color: "var(--status-dot)" }}
+          />
           <span>{toastMsg}</span>
         </div>
       )}
@@ -336,7 +347,9 @@ export default function App() {
             color: "var(--muted)",
           }}
         >
-          <span className="font-mono-meta text-[11px]">{Math.round(scale * 100)}% · A4</span>
+          <span className="font-mono-meta text-[11px]">
+            {Math.round(scale * 100)}% · A4
+          </span>
 
           <div
             className="inline-flex items-center gap-0.5 p-1 rounded-full border shadow-xs"
@@ -365,14 +378,21 @@ export default function App() {
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
-            <span className="w-px h-3.5 mx-0.5" style={{ backgroundColor: "var(--border)" }} />
+            <span
+              className="w-px h-3.5 mx-0.5"
+              style={{ backgroundColor: "var(--border)" }}
+            />
             <button
               type="button"
               onClick={() => setZoomMode("fit-width")}
               className="btn-quiet inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer"
               style={{
-                backgroundColor: zoomMode === "fit-width" ? "var(--surface-alt)" : "transparent",
-                color: zoomMode === "fit-width" ? "var(--accent)" : "var(--muted)",
+                backgroundColor:
+                  zoomMode === "fit-width"
+                    ? "var(--surface-alt)"
+                    : "transparent",
+                color:
+                  zoomMode === "fit-width" ? "var(--accent)" : "var(--muted)",
               }}
             >
               <Maximize2 className="w-3 h-3" />
@@ -383,8 +403,12 @@ export default function App() {
               onClick={() => setZoomMode("fit-page")}
               className="btn-quiet inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer"
               style={{
-                backgroundColor: zoomMode === "fit-page" ? "var(--surface-alt)" : "transparent",
-                color: zoomMode === "fit-page" ? "var(--accent)" : "var(--muted)",
+                backgroundColor:
+                  zoomMode === "fit-page"
+                    ? "var(--surface-alt)"
+                    : "transparent",
+                color:
+                  zoomMode === "fit-page" ? "var(--accent)" : "var(--muted)",
               }}
             >
               <Minimize2 className="w-3 h-3" />
@@ -415,7 +439,8 @@ export default function App() {
                     transform: `scale(${scale})`,
                     transformOrigin: "top left",
                     width: `${A4_WIDTH}px`,
-                    transition: "transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    transition:
+                      "transform 180ms cubic-bezier(0.22, 1, 0.36, 1)",
                   }
                 : undefined
             }
@@ -467,9 +492,17 @@ export default function App() {
             color: "var(--accent-ink)",
           }}
         >
-          {downloaded ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4" />}
+          {downloaded ? (
+            <Check className="w-4 h-4" />
+          ) : (
+            <Download className="w-4 h-4" />
+          )}
           <span>
-            {isDownloading ? "Generating..." : downloaded ? "Downloaded ✓" : "Download Resume (PDF)"}
+            {isDownloading
+              ? "Generating..."
+              : downloaded
+                ? "Downloaded ✓"
+                : "Download Resume (PDF)"}
           </span>
         </button>
         <button

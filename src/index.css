@@ -16,16 +16,16 @@
 }
 
 .chrome-dark {
-  /* Option B: Soft Dark */
-  --bg: #111214;
-  --surface: #17181B;
-  --surface-alt: #1D1F23;
-  --border: #26282C;
-  --border-strong: #35383F;
-  --text: #ECECEC;
-  --muted: #9A9CA3;
-  --accent: #6C7BFF;
-  --accent-ink: #FFFFFF;
+  /* Static Black / Charcoal */
+  --bg: #0A0A0B;
+  --surface: #121214;
+  --surface-alt: #18181B;
+  --border: #242428;
+  --border-strong: #34343A;
+  --text: #F4F4F5;
+  --muted: #9898A0;
+  --accent: #F4F4F5;
+  --accent-ink: #0A0A0B;
   --status-dot: #4FA882;
   --status-bg: rgba(79, 168, 130, 0.14);
 }
