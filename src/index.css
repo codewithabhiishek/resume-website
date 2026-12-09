@@ -92,7 +92,8 @@ button:focus-visible {
   .a4-sheet {
     width: 100%;
     min-height: auto;
-    padding: 22px 18px !important;
+    padding: 20px 16px !important;
+    overflow-wrap: anywhere;
   }
 }
 

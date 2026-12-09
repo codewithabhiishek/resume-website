@@ -7,6 +7,9 @@ import {
   Download,
   Maximize2,
   Minimize2,
+  Moon,
+  Printer,
+  Sun,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -309,15 +312,15 @@ export default function App() {
 
       {/* ---------------- MOBILE STICKY TOP BAR ---------------- */}
       <header
-        className="no-print lg:hidden sticky top-0 z-40 border-b px-3.5 py-2.5 flex items-center justify-between gap-2 backdrop-blur-sm"
+        className="no-print lg:hidden sticky top-0 z-40 border-b px-3 sm:px-4 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] flex items-center justify-between gap-2 backdrop-blur-sm"
         style={{
           borderColor: "var(--border)",
           backgroundColor: "var(--surface)",
         }}
       >
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-sm tracking-tight truncate" style={{ color: "var(--text)" }}>
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold text-xs sm:text-sm tracking-tight truncate" style={{ color: "var(--text)" }}>
               ABHIISHEK JAIN
             </span>
             <span
@@ -325,24 +328,52 @@ export default function App() {
               style={{ backgroundColor: "var(--accent)" }}
             />
           </div>
-          <div className="font-mono-tech text-[10px] truncate" style={{ color: "var(--muted)" }}>
+          <div className="font-mono-tech text-[9.5px] sm:text-[10px] truncate" style={{ color: "var(--muted)" }}>
             FULL-STACK × AI/ML × DEVOPS
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleDownloadPDF}
-          disabled={isDownloading}
-          className="btn-download-primary inline-flex items-center gap-1.5 px-3 py-1.5 font-mono-tech text-[10.5px] font-extrabold uppercase tracking-wider cursor-pointer disabled:opacity-60 shrink-0"
-          style={{
-            backgroundColor: "var(--accent)",
-            color: "var(--accent-ink)",
-          }}
-        >
-          {downloaded ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
-          {isDownloading ? "..." : downloaded ? "DOWNLOADED ✓" : "DOWNLOAD PDF"}
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            aria-label={`Switch to ${chromeTheme === "dark" ? "light" : "dark"} chrome`}
+            className="p-1.5 border cursor-pointer"
+            style={{
+              borderColor: "var(--border-strong)",
+              backgroundColor: "var(--surface-alt)",
+              color: "var(--text)",
+            }}
+          >
+            {chromeTheme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            aria-label="Print Resume"
+            className="p-1.5 border cursor-pointer"
+            style={{
+              borderColor: "var(--border-strong)",
+              backgroundColor: "var(--surface-alt)",
+              color: "var(--text)",
+            }}
+          >
+            <Printer className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadPDF}
+            disabled={isDownloading}
+            className="btn-download-primary inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-mono-tech text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-wider cursor-pointer disabled:opacity-60 shrink-0"
+            style={{
+              backgroundColor: "var(--accent)",
+              color: "var(--accent-ink)",
+            }}
+          >
+            {downloaded ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
+            {isDownloading ? "..." : downloaded ? "DONE ✓" : "DOWNLOAD PDF"}
+          </button>
+        </div>
       </header>
 
       {/* ---------------- FIXED LEFT SIDEBAR (DESKTOP 320-340px) ---------------- */}
@@ -377,7 +408,7 @@ export default function App() {
         className={`print-stage flex-1 min-w-0 min-h-0 relative blueprint-grid flex flex-col items-center ${
           zoomMode !== "fit-page" && isDesktop
             ? "overflow-auto justify-start py-6 px-4"
-            : "overflow-y-auto lg:overflow-hidden justify-start lg:justify-center p-3 sm:p-5 lg:p-6"
+            : "overflow-y-auto lg:overflow-hidden justify-start lg:justify-center p-2.5 sm:p-5 lg:p-6 pb-[max(1rem,env(safe-area-inset-bottom))]"
         }`}
       >
         {/* Ambient spotlight behind A4 sheet */}
