@@ -39,7 +39,7 @@ export default function App() {
   const [zoomMode, setZoomMode] = useState<ZoomMode>("fit-page");
   const [scale, setScale] = useState(1);
   const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
   );
 
   const showToast = useCallback((msg: string) => {
@@ -125,13 +125,18 @@ export default function App() {
           backgroundColor: "#ffffff",
           windowWidth: A4_WIDTH,
           onclone: (doc: Document) => {
-            doc.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
-              if (node.tagName === "STYLE" && node.textContent?.includes("oklch")) {
-                node.remove();
-              } else if (node.tagName === "LINK") {
-                node.remove();
-              }
-            });
+            doc
+              .querySelectorAll('style, link[rel="stylesheet"]')
+              .forEach((node) => {
+                if (
+                  node.tagName === "STYLE" &&
+                  node.textContent?.includes("oklch")
+                ) {
+                  node.remove();
+                } else if (node.tagName === "LINK") {
+                  node.remove();
+                }
+              });
             const clonedSheet = doc.getElementById("resume-a4-sheet");
             if (clonedSheet) {
               clonedSheet.style.transform = "none";
@@ -142,7 +147,8 @@ export default function App() {
               clonedSheet.style.padding = "32px 42px";
               clonedSheet.style.backgroundColor = "#ffffff";
               clonedSheet.style.color = "#1e293b";
-              clonedSheet.style.fontFamily = "'Georgia', 'Times New Roman', serif";
+              clonedSheet.style.fontFamily =
+                "'Georgia', 'Times New Roman', serif";
               clonedSheet.style.boxSizing = "border-box";
               clonedSheet.style.boxShadow = "none";
               clonedSheet.style.border = "none";
@@ -187,7 +193,8 @@ export default function App() {
   }, [showToast]);
 
   const handleShareLink = useCallback(async () => {
-    const url = typeof window !== "undefined" ? window.location.href : PROFILE.portfolio;
+    const url =
+      typeof window !== "undefined" ? window.location.href : PROFILE.portfolio;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
@@ -234,7 +241,14 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      )
+        return;
       const k = e.key.toLowerCase();
       if (k === "d") {
         e.preventDefault();
@@ -314,10 +328,13 @@ export default function App() {
             : "overflow-y-auto lg:overflow-hidden justify-start lg:justify-center p-2.5 sm:p-4 pb-20 lg:pb-4"
         }`}
       >
-        {/* Neutral Pill Zoom Toolbar */}
+        {/* Neutral Pill Zoom Toolbar aligned to A4 sheet width */}
         <div
-          className="no-print hidden lg:flex items-center justify-between w-full max-w-[840px] mb-2.5 px-1 text-xs relative z-10"
-          style={{ color: "var(--muted)" }}
+          className="no-print hidden lg:flex items-center justify-between mb-2.5 text-xs relative z-10 transition-[width] duration-150"
+          style={{
+            width: `${Math.max(A4_WIDTH * scale, 340)}px`,
+            color: "var(--muted)",
+          }}
         >
           <span className="font-mono-meta text-[11px]">{Math.round(scale * 100)}% · A4</span>
 
@@ -466,7 +483,11 @@ export default function App() {
             color: copiedLink ? "var(--accent)" : "var(--text)",
           }}
         >
-          {copiedLink ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+          {copiedLink ? (
+            <Check className="w-4 h-4" />
+          ) : (
+            <Share2 className="w-4 h-4" />
+          )}
           <span>{copiedLink ? "Copied" : "Share"}</span>
         </button>
       </div>
