@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -21,27 +21,25 @@ import {
 } from "lucide-react";
 import { PROFILE } from "../data/resumeData";
 
-const CLEAR_HIGHLIGHTS = [
-  { metric: "20+", suffix: " Apps", label: "Live Full-Stack & AI Deployments", isCount: true },
-  { metric: "Argo CD", suffix: "", label: "Open Source Contributor", isCount: false },
-  { metric: "8th Place", suffix: "", label: "International Hackathon · Christ Univ.", isCount: false },
-  { metric: "MSME 6.0", suffix: "", label: "Shortlisted for Pitch Round", isCount: false },
+const EDITORIAL_HIGHLIGHTS = [
+  { label: "Live applications shipped", value: "20+" },
+  { label: "Open source contributor", value: "Argo CD" },
+  { label: "International hackathon", value: "8th Place" },
+  { label: "MSME Idea Hackathon 6.0", value: "Shortlisted" },
 ];
 
 const STACK_GROUPS = [
-  { label: "CORE", items: ["Python", "TypeScript", "React", "FastAPI"] },
-  { label: "AI", items: ["YOLOv8"] },
-  { label: "INFRA", items: ["Docker", "Kubernetes", "Terraform", "Argo CD"] },
+  { label: "Core", items: ["Python", "TypeScript", "React", "FastAPI"] },
+  { label: "AI/ML", items: ["YOLOv8"] },
+  { label: "Infra", items: ["Docker", "Kubernetes", "Terraform", "Argo CD"] },
 ];
 
 interface SidebarPanelProps {
-  typedName: string;
-  typedRole: string;
   isDownloading: boolean;
   downloaded: boolean;
   copiedEmail: boolean;
   copiedLink: boolean;
-  chromeTheme: "dark" | "light";
+  chromeTheme: "light" | "dark";
   onToggleTheme: () => void;
   onDownload: () => void;
   onPrint: () => void;
@@ -51,8 +49,6 @@ interface SidebarPanelProps {
 }
 
 export function SidebarPanel({
-  typedName,
-  typedRole,
   isDownloading,
   downloaded,
   copiedEmail,
@@ -68,56 +64,39 @@ export function SidebarPanel({
   const prefersReducedMotion = useReducedMotion();
   const [qrOpen, setQrOpen] = useState(false);
   const [stackOpen, setStackOpen] = useState(false);
-  const [count20, setCount20] = useState(prefersReducedMotion ? 20 : 0);
 
   const siteUrl =
     typeof window !== "undefined"
       ? window.location.origin
       : "https://resume-website-theta-seven.vercel.app";
 
-  // Subtle < 280ms count-up for the "20+" highlight
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      setCount20(20);
-      return;
-    }
-    let val = 0;
-    const timer = window.setInterval(() => {
-      val += 2;
-      if (val >= 20) {
-        setCount20(20);
-        window.clearInterval(timer);
-      } else {
-        setCount20(val);
-      }
-    }, 24);
-    return () => window.clearInterval(timer);
-  }, [prefersReducedMotion]);
-
   const fadeItem = (delay: number) =>
     prefersReducedMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 8 },
+          initial: { opacity: 0, y: 6 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.24, delay, ease: [0.22, 1, 0.36, 1] as const },
+          transition: { duration: 0.22, delay, ease: [0.22, 1, 0.36, 1] as const },
         };
 
   return (
-    <div className="flex flex-col justify-between h-full gap-4">
-      <div className="space-y-4">
-        {/* 1. Calm Identity Block */}
-        <motion.div {...fadeItem(0)} className="space-y-2">
+    <div className="flex flex-col justify-between h-full gap-5 text-[14px]">
+      <div className="space-y-5">
+        {/* Identity Header */}
+        <motion.div {...fadeItem(0)} className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span
-              className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-bold tracking-[0.18em]"
-              style={{ color: "var(--accent)" }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
+              style={{
+                backgroundColor: "var(--status-bg)",
+                color: "var(--status-dot)",
+              }}
             >
               <span
-                className="w-1.5 h-1.5 rounded-full animate-pulse"
-                style={{ backgroundColor: "var(--accent)" }}
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: "var(--status-dot)" }}
               />
-              OPEN TO WORK
+              Open to work
             </span>
 
             <div className="flex items-center gap-1.5">
@@ -126,7 +105,7 @@ export function SidebarPanel({
                 <button
                   type="button"
                   aria-label="Keyboard shortcuts"
-                  className="btn-refined p-1.5 border cursor-pointer"
+                  className="btn-quiet p-1.5 rounded-[8px] border cursor-pointer"
                   style={{
                     borderColor: "var(--border)",
                     backgroundColor: "var(--surface-alt)",
@@ -136,56 +115,72 @@ export function SidebarPanel({
                   <HelpCircle className="w-3.5 h-3.5" />
                 </button>
                 <div
-                  className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute right-0 top-8 z-30 w-44 p-2.5 border shadow-xl font-mono-tech text-[10px] space-y-1"
+                  className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute right-0 top-9 z-30 w-44 p-3 rounded-[10px] border shadow-lg text-xs space-y-1.5"
                   style={{
                     backgroundColor: "var(--surface)",
-                    borderColor: "var(--border-strong)",
+                    borderColor: "var(--border)",
                     color: "var(--text)",
                   }}
                 >
-                  <div className="font-bold pb-1 border-b" style={{ borderColor: "var(--border)", color: "var(--accent)" }}>
-                    SHORTCUTS
+                  <div className="font-medium pb-1 border-b" style={{ borderColor: "var(--border)" }}>
+                    Keyboard shortcuts
                   </div>
-                  <div className="flex justify-between"><span>D</span><span style={{ color: "var(--muted)" }}>Download PDF</span></div>
-                  <div className="flex justify-between"><span>P</span><span style={{ color: "var(--muted)" }}>Print A4</span></div>
-                  <div className="flex justify-between"><span>Z</span><span style={{ color: "var(--muted)" }}>Fit Page / Width</span></div>
-                  <div className="flex justify-between"><span>+ / -</span><span style={{ color: "var(--muted)" }}>Zoom In / Out</span></div>
+                  <div className="flex justify-between">
+                    <span className="font-mono-meta text-[11px]" style={{ color: "var(--muted)" }}>D</span>
+                    <span>Download PDF</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="font-mono-meta text-[11px]" style={{ color: "var(--muted)" }}>P</span>
+                    <span>Print A4</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="font-mono-meta text-[11px]" style={{ color: "var(--muted)" }}>Z</span>
+                    <span>Fit page / width</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="font-mono-meta text-[11px]" style={{ color: "var(--muted)" }}>+ / -</span>
+                    <span>Zoom in / out</span>
+                  </div>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onToggleTheme}
-                aria-label={`Switch to ${chromeTheme === "dark" ? "light" : "dark"} chrome`}
-                className="btn-refined p-1.5 border cursor-pointer"
+                aria-label={`Switch to ${chromeTheme === "light" ? "soft dark" : "warm light"} theme`}
+                title={`Switch to ${chromeTheme === "light" ? "soft dark" : "warm light"} theme`}
+                className="btn-quiet p-1.5 rounded-[8px] border cursor-pointer"
                 style={{
                   borderColor: "var(--border)",
                   backgroundColor: "var(--surface-alt)",
-                  color: "var(--text)",
+                  color: "var(--muted)",
                 }}
               >
-                {chromeTheme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                {chromeTheme === "light" ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight min-h-[32px]" style={{ color: "var(--text)" }}>
-              {typedName}
+            <h1
+              className="font-serif-display text-[28px] font-semibold leading-tight tracking-normal"
+              style={{ color: "var(--text)" }}
+            >
+              {PROFILE.legalName}
             </h1>
-            <p className="font-mono-tech text-[11px] font-bold tracking-[0.12em] mt-0.5 min-h-[16px]" style={{ color: "var(--muted)" }}>
-              {typedRole}
+            <p className="text-[14px] mt-1" style={{ color: "var(--muted)" }}>
+              Full-Stack · AI/ML · DevOps
             </p>
           </div>
         </motion.div>
 
-        {/* 2. Dominant Download CTA + Compact Secondary Row */}
-        <motion.div {...fadeItem(0.05)} className="space-y-2">
+        {/* Primary Download CTA + Quiet Secondary Row */}
+        <motion.div {...fadeItem(0.04)} className="space-y-2.5">
           <button
             type="button"
             onClick={onDownload}
             disabled={isDownloading}
-            className="btn-download-primary w-full flex items-center justify-center gap-2 px-4 py-3 font-mono-tech text-xs font-extrabold uppercase tracking-[0.14em] cursor-pointer disabled:opacity-60"
+            className="btn-download-editorial w-full flex items-center justify-center gap-2 px-4 py-3 rounded-[10px] text-[14px] font-medium cursor-pointer disabled:opacity-60"
             style={{
               backgroundColor: "var(--accent)",
               color: "var(--accent-ink)",
@@ -193,7 +188,11 @@ export function SidebarPanel({
           >
             {downloaded ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4" />}
             <span>
-              {isDownloading ? "GENERATING PDF..." : downloaded ? "DOWNLOADED ✓" : "DOWNLOAD RESUME"}
+              {isDownloading
+                ? "Generating PDF..."
+                : downloaded
+                  ? "Downloaded ✓"
+                  : "Download Resume (PDF)"}
             </span>
           </button>
 
@@ -201,108 +200,118 @@ export function SidebarPanel({
             <button
               type="button"
               onClick={onPrint}
-              className="btn-refined flex flex-col items-center justify-center gap-1 py-2 border font-mono-tech text-[9.5px] font-bold tracking-wider cursor-pointer"
+              className="btn-quiet flex flex-col items-center justify-center gap-1 py-2 rounded-[8px] border text-xs font-medium cursor-pointer"
               style={{
                 borderColor: "var(--border)",
                 backgroundColor: "var(--surface-alt)",
                 color: "var(--text)",
               }}
             >
-              <Printer className="w-3.5 h-3.5" />
-              PRINT
+              <Printer className="w-3.5 h-3.5" style={{ color: "var(--muted)" }} />
+              <span>Print</span>
             </button>
 
             <button
               type="button"
               onClick={onCopyEmail}
-              className="btn-refined flex flex-col items-center justify-center gap-1 py-2 border font-mono-tech text-[9.5px] font-bold tracking-wider cursor-pointer"
+              className="btn-quiet flex flex-col items-center justify-center gap-1 py-2 rounded-[8px] border text-xs font-medium cursor-pointer"
               style={{
                 borderColor: "var(--border)",
                 backgroundColor: "var(--surface-alt)",
                 color: copiedEmail ? "var(--accent)" : "var(--text)",
               }}
             >
-              {copiedEmail ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              {copiedEmail ? "COPIED" : "EMAIL"}
+              {copiedEmail ? (
+                <Check className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
+              ) : (
+                <Copy className="w-3.5 h-3.5" style={{ color: "var(--muted)" }} />
+              )}
+              <span>{copiedEmail ? "Copied" : "Email"}</span>
             </button>
 
             <button
               type="button"
               onClick={onShareLink}
-              className="btn-refined flex flex-col items-center justify-center gap-1 py-2 border font-mono-tech text-[9.5px] font-bold tracking-wider cursor-pointer"
+              className="btn-quiet flex flex-col items-center justify-center gap-1 py-2 rounded-[8px] border text-xs font-medium cursor-pointer"
               style={{
                 borderColor: "var(--border)",
                 backgroundColor: "var(--surface-alt)",
                 color: copiedLink ? "var(--accent)" : "var(--text)",
               }}
             >
-              {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-              {copiedLink ? "SHARED" : "LINK"}
+              {copiedLink ? (
+                <Check className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
+              ) : (
+                <Share2 className="w-3.5 h-3.5" style={{ color: "var(--muted)" }} />
+              )}
+              <span>{copiedLink ? "Copied" : "Link"}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setQrOpen(true)}
-              className="btn-refined flex flex-col items-center justify-center gap-1 py-2 border font-mono-tech text-[9.5px] font-bold tracking-wider cursor-pointer"
+              className="btn-quiet flex flex-col items-center justify-center gap-1 py-2 rounded-[8px] border text-xs font-medium cursor-pointer"
               style={{
                 borderColor: "var(--border)",
                 backgroundColor: "var(--surface-alt)",
                 color: "var(--text)",
               }}
             >
-              <QrCode className="w-3.5 h-3.5" />
-              QR
+              <QrCode className="w-3.5 h-3.5" style={{ color: "var(--muted)" }} />
+              <span>QR</span>
             </button>
           </div>
         </motion.div>
 
-        {/* 3. Highlights (Stands Out Cleanly) */}
-        <motion.div {...fadeItem(0.1)} className="pt-2 border-t" style={{ borderColor: "var(--border)" }}>
-          <div className="font-mono-tech text-[10px] tracking-[0.2em] mb-2" style={{ color: "var(--muted)" }}>
-            HIGHLIGHTS //
-          </div>
-          <div className="space-y-2">
-            {CLEAR_HIGHLIGHTS.map((item) => (
-              <div key={item.label} className="flex items-baseline justify-between gap-2">
-                <span className="text-[12px] leading-snug" style={{ color: "var(--text)" }}>
+        {/* Highlights: Clean two-column list with thin dividers */}
+        <motion.div {...fadeItem(0.08)} className="pt-3 border-t" style={{ borderColor: "var(--border)" }}>
+          <h2 className="text-xs font-medium mb-2.5" style={{ color: "var(--muted)" }}>
+            Highlights
+          </h2>
+          <div className="divide-y" style={{ borderColor: "var(--border)" }}>
+            {EDITORIAL_HIGHLIGHTS.map((item) => (
+              <div
+                key={item.label}
+                className="py-2 flex items-baseline justify-between gap-3"
+                style={{ borderColor: "var(--border)" }}
+              >
+                <span className="text-[13px]" style={{ color: "var(--text)" }}>
                   {item.label}
                 </span>
-                <span
-                  className="font-mono-tech text-[11px] font-bold shrink-0"
-                  style={{ color: "var(--accent)" }}
-                >
-                  {item.isCount ? `${count20}+` : item.metric}
+                <span className="text-[13px] font-semibold shrink-0" style={{ color: "var(--accent)" }}>
+                  {item.value}
                 </span>
               </div>
             ))}
           </div>
         </motion.div>
 
-        {/* 4. Collapsible / Lighter Tech Stack */}
-        <motion.div {...fadeItem(0.14)} className="pt-2 border-t" style={{ borderColor: "var(--border)" }}>
+        {/* Collapsible Tech Stack */}
+        <motion.div {...fadeItem(0.12)} className="pt-3 border-t" style={{ borderColor: "var(--border)" }}>
           <button
             type="button"
             onClick={() => setStackOpen((o) => !o)}
-            className="w-full flex items-center justify-between font-mono-tech text-[10px] tracking-[0.2em] cursor-pointer py-1"
+            className="w-full flex items-center justify-between text-xs font-medium cursor-pointer py-0.5"
             style={{ color: "var(--muted)" }}
           >
-            <span>TECH STACK //</span>
+            <span>Tech stack</span>
             {stackOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
 
           {stackOpen && (
-            <div className="mt-2 space-y-1.5">
+            <div className="mt-2.5 space-y-2">
               {STACK_GROUPS.map((group) => (
-                <div key={group.label} className="flex items-center gap-2">
-                  <span className="font-mono-tech text-[9px] w-9 shrink-0" style={{ color: "var(--muted)" }}>
+                <div key={group.label} className="flex items-start gap-2">
+                  <span className="text-[11px] w-11 pt-0.5 shrink-0" style={{ color: "var(--muted)" }}>
                     {group.label}
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {group.items.map((tech) => (
                       <span
                         key={tech}
-                        className="px-1.5 py-0.5 font-mono-tech text-[9.5px]"
+                        className="px-2 py-0.5 rounded-[6px] border text-[11px]"
                         style={{
+                          borderColor: "var(--border)",
                           backgroundColor: "var(--surface-alt)",
                           color: "var(--muted)",
                         }}
@@ -317,73 +326,77 @@ export function SidebarPanel({
           )}
         </motion.div>
 
-        {/* 5. External Links + Mailto */}
-        <motion.div {...fadeItem(0.18)} className="pt-2 border-t grid grid-cols-4 gap-1.5" style={{ borderColor: "var(--border)" }}>
+        {/* External Links */}
+        <motion.div
+          {...fadeItem(0.16)}
+          className="pt-3 border-t grid grid-cols-4 gap-1.5"
+          style={{ borderColor: "var(--border)" }}
+        >
           <a
             href={PROFILE.github}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => onTrackLink("github")}
-            className="btn-refined flex items-center justify-center gap-1 py-2 border font-mono-tech text-[10px] font-bold"
+            className="btn-quiet flex items-center justify-center gap-1 py-2 rounded-[8px] border text-xs font-medium"
             style={{
               borderColor: "var(--border)",
               backgroundColor: "var(--surface-alt)",
               color: "var(--text)",
             }}
           >
-            <Github className="w-3 h-3" />
-            GitHub
+            <Github className="w-3.5 h-3.5" style={{ color: "var(--muted)" }} />
+            <span>GitHub</span>
           </a>
           <a
             href={PROFILE.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => onTrackLink("linkedin")}
-            className="btn-refined flex items-center justify-center gap-1 py-2 border font-mono-tech text-[10px] font-bold"
+            className="btn-quiet flex items-center justify-center gap-1 py-2 rounded-[8px] border text-xs font-medium"
             style={{
               borderColor: "var(--border)",
               backgroundColor: "var(--surface-alt)",
               color: "var(--text)",
             }}
           >
-            <Linkedin className="w-3 h-3" />
-            In
+            <Linkedin className="w-3.5 h-3.5" style={{ color: "var(--muted)" }} />
+            <span>LinkedIn</span>
           </a>
           <a
             href={PROFILE.portfolio}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => onTrackLink("portfolio")}
-            className="btn-refined flex items-center justify-center gap-1 py-2 border font-mono-tech text-[10px] font-bold"
+            className="btn-quiet flex items-center justify-center gap-1 py-2 rounded-[8px] border text-xs font-medium"
             style={{
               borderColor: "var(--border)",
               backgroundColor: "var(--surface-alt)",
               color: "var(--text)",
             }}
           >
-            <ExternalLink className="w-3 h-3" />
-            Site
+            <ExternalLink className="w-3.5 h-3.5" style={{ color: "var(--muted)" }} />
+            <span>Site</span>
           </a>
           <a
             href={`mailto:${PROFILE.email}`}
             onClick={() => onTrackLink("email_mailto")}
             aria-label="Send email"
-            className="btn-refined flex items-center justify-center gap-1 py-2 border font-mono-tech text-[10px] font-bold"
+            className="btn-quiet flex items-center justify-center gap-1 py-2 rounded-[8px] border text-xs font-medium"
             style={{
               borderColor: "var(--border)",
               backgroundColor: "var(--surface-alt)",
               color: "var(--text)",
             }}
           >
-            <Mail className="w-3 h-3" />
-            Mail
+            <Mail className="w-3.5 h-3.5" style={{ color: "var(--muted)" }} />
+            <span>Mail</span>
           </a>
         </motion.div>
       </div>
 
-      {/* 6. Minimal Footer */}
+      {/* Footer */}
       <footer
-        className="border-t pt-3 flex items-center justify-between font-mono-tech text-[10px]"
+        className="border-t pt-3 flex items-center justify-between gap-2 text-xs"
         style={{ borderColor: "var(--border)", color: "var(--muted)" }}
       >
         <a
@@ -396,23 +409,23 @@ export function SidebarPanel({
         >
           Built by Abhishek Jain
         </a>
-        <span>Dec 2026</span>
+        <span className="font-mono-meta text-[11px]">A4 · Updated Dec 2026</span>
       </footer>
 
       {/* QR Code Modal */}
       {qrOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
           onClick={() => setQrOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-label="Resume QR Code"
         >
           <div
-            className="relative w-full max-w-xs border p-5 text-center space-y-3"
+            className="relative w-full max-w-xs rounded-[12px] border p-5 text-center space-y-3 shadow-2xl"
             style={{
               backgroundColor: "var(--surface)",
-              borderColor: "var(--border-strong)",
+              borderColor: "var(--border)",
               color: "var(--text)",
             }}
             onClick={(e) => e.stopPropagation()}
@@ -421,18 +434,16 @@ export function SidebarPanel({
               type="button"
               onClick={() => setQrOpen(false)}
               aria-label="Close QR"
-              className="btn-refined absolute top-3 right-3 p-1 border cursor-pointer"
+              className="btn-quiet absolute top-3 right-3 p-1.5 rounded-[8px] border cursor-pointer"
               style={{ borderColor: "var(--border)", color: "var(--muted)" }}
             >
               <X className="w-3.5 h-3.5" />
             </button>
-            <div className="font-mono-tech text-[10px] tracking-[0.2em]" style={{ color: "var(--accent)" }}>
-              SCAN TO OPEN RESUME
-            </div>
-            <div className="inline-block p-3 bg-white">
+            <div className="font-serif-display text-base font-semibold">Scan to open resume</div>
+            <div className="inline-block p-3 bg-white rounded-[8px] border" style={{ borderColor: "var(--border)" }}>
               <QRCodeSVG value={siteUrl} size={180} level="M" includeMargin={false} />
             </div>
-            <p className="font-mono-tech text-[10px]" style={{ color: "var(--muted)" }}>
+            <p className="text-xs" style={{ color: "var(--muted)" }}>
               Opens Abhishek Jain&apos;s A4 Resume
             </p>
           </div>

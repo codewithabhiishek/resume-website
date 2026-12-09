@@ -1,34 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #08090c;
-  --surface: #0b0d12;
-  --surface-alt: #10131a;
-  --border: #1c212b;
-  --border-strong: #2b3240;
-  --text: #f4f4f0;
-  --muted: #98a1ac;
-  --accent: #c8ff29;
-  --accent-ink: #08090c;
-  --grid-line: rgba(255, 255, 255, 0.022);
+  /* Option A: Warm Light (Default) */
+  --bg: #F5F3EE;
+  --surface: #FFFFFF;
+  --surface-alt: #FAF9F6;
+  --border: #E7E4DC;
+  --border-strong: #D5D0C5;
+  --text: #1C1C1C;
+  --muted: #6B6B6B;
+  --accent: #1F2A44;
+  --accent-ink: #FFFFFF;
+  --status-dot: #3F8F6B;
+  --status-bg: rgba(63, 143, 107, 0.1);
 }
 
-.chrome-light {
-  --bg: #eef0f3;
-  --surface: #ffffff;
-  --surface-alt: #f8fafc;
-  --border: #d5dae2;
-  --border-strong: #aeb6c4;
-  --text: #0f172a;
-  --muted: #475569;
-  --accent: #15803d;
-  --accent-ink: #ffffff;
-  --grid-line: rgba(15, 23, 42, 0.03);
+.chrome-dark {
+  /* Option B: Soft Dark */
+  --bg: #111214;
+  --surface: #17181B;
+  --surface-alt: #1D1F23;
+  --border: #26282C;
+  --border-strong: #35383F;
+  --text: #ECECEC;
+  --muted: #9A9CA3;
+  --accent: #6C7BFF;
+  --accent-ink: #FFFFFF;
+  --status-dot: #4FA882;
+  --status-bg: rgba(79, 168, 130, 0.14);
 }
 
 html,
 body {
-  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   background-color: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -52,37 +56,13 @@ body {
   background: var(--border-strong);
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
+
+.font-serif-display {
+  font-family: "Fraunces", "Georgia", serif;
 }
 
-.font-mono-tech {
+.font-mono-meta {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-}
-
-.blueprint-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-.stage-scanlines {
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.015) 0px,
-    rgba(255, 255, 255, 0.015) 1px,
-    transparent 1px,
-    transparent 4px
-  );
-}
-
-.stage-vignette {
-  background: radial-gradient(circle at 50% 48%, transparent 48%, rgba(0, 0, 0, 0.55) 100%);
-}
-
-.chrome-light .stage-vignette {
-  background: radial-gradient(circle at 50% 48%, transparent 55%, rgba(15, 23, 42, 0.08) 100%);
 }
 
 /* Accessible keyboard focus states */
@@ -92,25 +72,24 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* Refined 150ms hover/focus border glow */
-.btn-refined {
-  transition: border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+/* Quiet outline button transitions */
+.btn-quiet {
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
-.btn-refined:hover:not(:disabled) {
+.btn-quiet:hover:not(:disabled) {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 12px rgba(200, 255, 41, 0.14);
 }
 
-/* Primary download CTA subtle pulse/glow on hover */
-.btn-download-primary {
-  transition: transform 150ms ease, box-shadow 180ms ease, filter 150ms ease;
+/* Primary Download CTA */
+.btn-download-editorial {
+  transition: transform 150ms ease, box-shadow 180ms ease, opacity 150ms ease;
 }
-.btn-download-primary:hover:not(:disabled) {
-  box-shadow: 0 0 24px rgba(200, 255, 41, 0.36);
-  filter: brightness(1.04);
+.btn-download-editorial:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
 }
-.btn-download-primary:active:not(:disabled) {
-  transform: translateY(1px);
+.btn-download-editorial:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 /* Pure-hex A4 sheet styles (avoids Tailwind v4 oklch() incompatibilities in html2canvas) */
@@ -119,13 +98,18 @@ button:focus-visible {
   min-height: 1123px;
   background-color: #ffffff;
   color: #1e293b;
+  border: 1px solid var(--border);
   box-shadow:
-    0 32px 90px rgba(0, 0, 0, 0.78),
-    0 8px 24px rgba(0, 0, 0, 0.45),
-    0 0 64px rgba(200, 255, 41, 0.1),
-    0 0 0 1px rgba(255, 255, 255, 0.08);
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 12px 32px rgba(0, 0, 0, 0.1);
   font-family: "Georgia", "Times New Roman", serif;
   box-sizing: border-box;
+}
+
+.chrome-dark .a4-sheet {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 18px 44px rgba(0, 0, 0, 0.5);
 }
 
 .a4-sheet h1,

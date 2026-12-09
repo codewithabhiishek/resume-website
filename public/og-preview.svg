@@ -1,21 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
-  <rect width="1200" height="630" fill="#08090C"/>
-  <g opacity="0.16" stroke="#FFFFFF" stroke-width="1">
-    <path d="M0 90H1200M0 180H1200M0 270H1200M0 360H1200M0 450H1200M0 540H1200"/>
-    <path d="M120 0V630M240 0V630M360 0V630M480 0V630M600 0V630M720 0V630M840 0V630M960 0V630M1080 0V630"/>
-  </g>
-  <rect x="72" y="72" width="1056" height="486" fill="#0C0E13" stroke="#2D3340" stroke-width="2"/>
-  <rect x="72" y="72" width="12" height="12" fill="#C8FF29"/>
-  <rect x="1116" y="72" width="12" height="12" fill="#C8FF29"/>
-  <rect x="72" y="546" width="12" height="12" fill="#C8FF29"/>
-  <rect x="1116" y="546" width="12" height="12" fill="#C8FF29"/>
-  <rect x="128" y="132" width="196" height="36" fill="#C8FF29" fill-opacity="0.12" stroke="#C8FF29" stroke-opacity="0.45"/>
-  <circle cx="150" cy="150" r="6" fill="#C8FF29"/>
-  <text x="170" y="156" fill="#C8FF29" font-family="monospace" font-size="16" font-weight="700" letter-spacing="2">OPEN TO WORK</text>
-  <text x="128" y="255" fill="#F4F4F0" font-family="system-ui, sans-serif" font-size="72" font-weight="800" letter-spacing="-2">ABHISHEK JAIN</text>
-  <text x="128" y="315" fill="#C8FF29" font-family="monospace" font-size="28" font-weight="700" letter-spacing="1">FULL-STACK × AI/ML × DEVOPS</text>
-  <text x="128" y="388" fill="#9CA3AF" font-family="system-ui, sans-serif" font-size="24">20+ Live Apps · Argo CD Contributor · 8th Place Int'l Hackathon</text>
-  <rect x="128" y="444" width="320" height="58" fill="#C8FF29"/>
-  <text x="164" y="481" fill="#08090C" font-family="monospace" font-size="22" font-weight="800" letter-spacing="1">VIEW &amp; DOWNLOAD A4 PDF</text>
-  <text x="920" y="481" fill="#8B949E" font-family="monospace" font-size="18">A4 · ATS READY · 2026</text>
+  <rect width="1200" height="630" fill="#F5F3EE"/>
+  <rect x="72" y="72" width="1056" height="486" rx="16" fill="#FFFFFF" stroke="#E7E4DC" stroke-width="2"/>
+  <rect x="128" y="132" width="164" height="36" rx="18" fill="#3F8F6B" fill-opacity="0.12"/>
+  <circle cx="150" cy="150" r="5" fill="#3F8F6B"/>
+  <text x="166" y="155" fill="#3F8F6B" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Open to work</text>
+  <text x="128" y="255" fill="#1C1C1C" font-family="Georgia, serif" font-size="68" font-weight="600">Abhishek Jain</text>
+  <text x="128" y="310" fill="#6B6B6B" font-family="system-ui, sans-serif" font-size="28" font-weight="500">Full-Stack · AI/ML · DevOps</text>
+  <text x="128" y="382" fill="#6B6B6B" font-family="system-ui, sans-serif" font-size="22">20+ Live Apps · Argo CD Contributor · 8th Place International Hackathon</text>
+  <rect x="128" y="440" width="310" height="58" rx="10" fill="#1F2A44"/>
+  <text x="164" y="476" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="20" font-weight="600">Download Resume (PDF)</text>
+  <text x="900" y="476" fill="#6B6B6B" font-family="monospace" font-size="18">A4 · Updated Dec 2026</text>
 </svg>
