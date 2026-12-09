@@ -1,45 +1,100 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { Analytics, track } from "@vercel/analytics/react";
+import { motion, useReducedMotion } from "framer-motion";
 import html2pdf from "html2pdf.js";
 import {
-  ArrowUpRight,
   Check,
-  Copy,
   Download,
-  ExternalLink,
-  Github,
-  Linkedin,
-  Mail,
   Maximize2,
   Minimize2,
-  Printer,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { A4ResumeSheet, A4_HEIGHT, A4_WIDTH } from "./components/A4ResumeSheet";
+import { SidebarPanel } from "./components/SidebarPanel";
 import { PROFILE } from "./data/resumeData";
 
-const QUICK_INFO = [
-  { key: "20+", val: "LIVE APPLICATIONS" },
-  { key: "OSS", val: "ARGO CD CONTRIBUTOR" },
-  { key: "#08", val: "INTERNATIONAL HACKATHON" },
-  { key: "6.0", val: "MSME IDEA SHORTLISTED" },
-];
+type ZoomMode = "fit-page" | "fit-width" | "custom";
 
-const STACK_GROUPS = [
-  { label: "CORE", items: ["Python", "TypeScript", "React", "FastAPI"] },
-  { label: "AI/ML", items: ["YOLOv8"] },
-  { label: "INFRA", items: ["Docker", "Kubernetes", "Terraform", "Argo CD"] },
-];
+const FULL_NAME = "ABHIISHEK JAIN";
+const FULL_ROLE = "FULL-STACK × AI/ML × DEVOPS";
 
 export default function App() {
   const resumeRef = useRef<HTMLDivElement>(null);
   const previewAreaRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const [chromeTheme, setChromeTheme] = useState<"dark" | "light">(() => {
+    try {
+      return localStorage.getItem("resume.chrome") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [zoomMode, setZoomMode] = useState<"fit" | "full">("fit");
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const [zoomMode, setZoomMode] = useState<ZoomMode>("fit-page");
   const [scale, setScale] = useState(1);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true
   );
+
+  // Subtle boot-up typing effect (< 1.0s), skipped for prefers-reduced-motion
+  const [typedName, setTypedName] = useState(() => (prefersReducedMotion ? FULL_NAME : ""));
+  const [typedRole, setTypedRole] = useState(() => (prefersReducedMotion ? FULL_ROLE : ""));
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => {
+      setToastMsg((cur) => (cur === msg ? null : cur));
+    }, 2200);
+  }, []);
+
+  useEffect(() => {
+    try {
+      track("resume_viewed");
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setTypedName(FULL_NAME);
+      setTypedRole(FULL_ROLE);
+      return;
+    }
+    let step = 0;
+    const total = FULL_NAME.length + FULL_ROLE.length;
+    const timer = window.setInterval(() => {
+      step += 2;
+      setTypedName(FULL_NAME.slice(0, Math.min(step, FULL_NAME.length)));
+      if (step > FULL_NAME.length) {
+        setTypedRole(FULL_ROLE.slice(0, Math.min(step - FULL_NAME.length, FULL_ROLE.length)));
+      }
+      if (step >= total) {
+        window.clearInterval(timer);
+      }
+    }, 28);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion]);
+
+  const computeFitPageScale = useCallback(() => {
+    const area = previewAreaRef.current;
+    const availW = (area ? area.clientWidth : window.innerWidth - 340) - 56;
+    const availH = (area ? area.clientHeight : window.innerHeight) - 72;
+    return Math.max(0.45, Math.min(1, availW / A4_WIDTH, availH / A4_HEIGHT));
+  }, []);
+
+  const computeFitWidthScale = useCallback(() => {
+    const area = previewAreaRef.current;
+    const availW = (area ? area.clientWidth : window.innerWidth - 340) - 56;
+    return Math.max(0.5, Math.min(1.35, availW / A4_WIDTH));
+  }, []);
 
   useEffect(() => {
     const updateScale = () => {
@@ -49,21 +104,29 @@ export default function App() {
         setScale(1);
         return;
       }
-      if (zoomMode === "full") {
-        setScale(1);
-        return;
+      if (zoomMode === "fit-page") {
+        setScale(computeFitPageScale());
+      } else if (zoomMode === "fit-width") {
+        setScale(computeFitWidthScale());
       }
-      const area = previewAreaRef.current;
-      const availW = (area ? area.clientWidth : window.innerWidth - 340) - 56;
-      const availH = (area ? area.clientHeight : window.innerHeight) - 72;
-      const next = Math.min(1, availW / A4_WIDTH, availH / A4_HEIGHT);
-      setScale(Math.max(0.45, next));
     };
 
     updateScale();
     window.addEventListener("resize", updateScale);
     return () => window.removeEventListener("resize", updateScale);
-  }, [zoomMode]);
+  }, [zoomMode, computeFitPageScale, computeFitWidthScale]);
+
+  const handleToggleTheme = useCallback(() => {
+    setChromeTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("resume.chrome", next);
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }, []);
 
   const handleDownloadPDF = useCallback(async () => {
     if (!resumeRef.current || isDownloading) return;
@@ -81,18 +144,13 @@ export default function App() {
           backgroundColor: "#ffffff",
           windowWidth: A4_WIDTH,
           onclone: (doc: Document) => {
-            doc
-              .querySelectorAll('style, link[rel="stylesheet"]')
-              .forEach((node) => {
-                if (
-                  node.tagName === "STYLE" &&
-                  node.textContent?.includes("oklch")
-                ) {
-                  node.remove();
-                } else if (node.tagName === "LINK") {
-                  node.remove();
-                }
-              });
+            doc.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
+              if (node.tagName === "STYLE" && node.textContent?.includes("oklch")) {
+                node.remove();
+              } else if (node.tagName === "LINK") {
+                node.remove();
+              }
+            });
             const clonedSheet = doc.getElementById("resume-a4-sheet");
             if (clonedSheet) {
               clonedSheet.style.transform = "none";
@@ -103,8 +161,7 @@ export default function App() {
               clonedSheet.style.padding = "32px 42px";
               clonedSheet.style.backgroundColor = "#ffffff";
               clonedSheet.style.color = "#1e293b";
-              clonedSheet.style.fontFamily =
-                "'Georgia', 'Times New Roman', serif";
+              clonedSheet.style.fontFamily = "'Georgia', 'Times New Roman', serif";
               clonedSheet.style.boxSizing = "border-box";
               clonedSheet.style.boxShadow = "none";
               clonedSheet.style.border = "none";
@@ -120,21 +177,79 @@ export default function App() {
       };
 
       await html2pdf().set(opt).from(resumeRef.current).save();
+      setDownloaded(true);
+      showToast("Downloaded Abhishek_Jain_Resume.pdf");
+      try {
+        track("resume_downloaded");
+      } catch {
+        /* ignore */
+      }
+      window.setTimeout(() => setDownloaded(false), 2400);
     } catch (error) {
       console.error("PDF generation failed:", error);
       window.print();
     } finally {
       setIsDownloading(false);
     }
-  }, [isDownloading]);
+  }, [isDownloading, showToast]);
 
   const handleCopyEmail = useCallback(() => {
     navigator.clipboard?.writeText(PROFILE.email);
     setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 1800);
+    showToast("Email copied");
+    try {
+      track("link_clicked", { target: "copy_email" });
+    } catch {
+      /* ignore */
+    }
+    window.setTimeout(() => setCopiedEmail(false), 2000);
+  }, [showToast]);
+
+  const handleShareLink = useCallback(async () => {
+    const url = typeof window !== "undefined" ? window.location.href : PROFILE.portfolio;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: "Abhishek Jain — Resume",
+          text: "View and download Abhishek Jain's A4 resume.",
+          url,
+        });
+        track("link_clicked", { target: "share_native" });
+        return;
+      } catch {
+        /* fall back to clipboard */
+      }
+    }
+    navigator.clipboard?.writeText(url);
+    setCopiedLink(true);
+    showToast("Resume link copied");
+    try {
+      track("link_clicked", { target: "copy_link" });
+    } catch {
+      /* ignore */
+    }
+    window.setTimeout(() => setCopiedLink(false), 2000);
+  }, [showToast]);
+
+  const handleTrackLink = useCallback((target: string) => {
+    try {
+      track("link_clicked", { target });
+    } catch {
+      /* ignore */
+    }
   }, []);
 
-  // Keyboard shortcuts: D = Download PDF, P = Print, Z = Toggle Zoom
+  const zoomIn = useCallback(() => {
+    setZoomMode("custom");
+    setScale((s) => Math.min(1.4, Math.round((s + 0.1) * 100) / 100));
+  }, []);
+
+  const zoomOut = useCallback(() => {
+    setZoomMode("custom");
+    setScale((s) => Math.max(0.45, Math.round((s - 0.1) * 100) / 100));
+  }, []);
+
+  // Keyboard shortcuts: D = Download, P = Print, Z = Toggle Fit Page / Fit Width, +/- = Zoom
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -148,284 +263,203 @@ export default function App() {
         window.print();
       } else if (k === "z") {
         e.preventDefault();
-        setZoomMode((m) => (m === "fit" ? "full" : "fit"));
+        setZoomMode((m) => (m === "fit-page" ? "fit-width" : "fit-page"));
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        zoomIn();
+      } else if (e.key === "-") {
+        e.preventDefault();
+        zoomOut();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleDownloadPDF]);
+  }, [handleDownloadPDF, zoomIn, zoomOut]);
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-[#08090c] text-[#f4f4f0]">
-      {/* ---------------- MOBILE STICKY ACTION BAR ---------------- */}
-      <header className="no-print lg:hidden sticky top-0 z-50 border-b border-[#1f242d] bg-[#0c0e13]/95 backdrop-blur-sm px-3.5 py-2.5 flex items-center justify-between gap-2">
+    <div
+      className={`min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row ${
+        chromeTheme === "light" ? "chrome-light" : ""
+      }`}
+      style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}
+    >
+      {/* Toast Notification */}
+      {toastMsg && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="no-print fixed bottom-5 right-5 z-50 px-3.5 py-2 border font-mono-tech text-xs font-bold shadow-xl flex items-center gap-2"
+          style={{
+            backgroundColor: "var(--surface)",
+            borderColor: "var(--accent)",
+            color: "var(--accent)",
+          }}
+        >
+          <Check className="w-3.5 h-3.5" />
+          <span>{toastMsg}</span>
+        </div>
+      )}
+
+      {/* ---------------- MOBILE STICKY TOP BAR ---------------- */}
+      <header
+        className="no-print lg:hidden sticky top-0 z-40 border-b px-3.5 py-2.5 flex items-center justify-between gap-2 backdrop-blur-sm"
+        style={{
+          borderColor: "var(--border)",
+          backgroundColor: "var(--surface)",
+        }}
+      >
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-sm tracking-tight text-[#f4f4f0] truncate">
+            <span className="font-bold text-sm tracking-tight truncate" style={{ color: "var(--text)" }}>
               ABHIISHEK JAIN
             </span>
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-[#c8ff29]/30 bg-[#c8ff29]/10 font-mono-tech text-[9px] font-bold text-[#c8ff29] shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#c8ff29] animate-pulse" />
-              OPEN
-            </span>
+            <span
+              className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0"
+              style={{ backgroundColor: "var(--accent)" }}
+            />
           </div>
-          <div className="font-mono-tech text-[10px] text-[#8b949e] truncate">
+          <div className="font-mono-tech text-[10px] truncate" style={{ color: "var(--muted)" }}>
             FULL-STACK × AI/ML × DEVOPS
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={handleDownloadPDF}
-            disabled={isDownloading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#c8ff29] text-[#08090c] font-mono-tech text-[10px] font-extrabold uppercase tracking-wider cursor-pointer disabled:opacity-60"
-          >
-            <Download className="w-3.5 h-3.5" />
-            {isDownloading ? "..." : "PDF"}
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            aria-label="Print Resume"
-            className="p-1.5 border border-[#2d3340] bg-[#08090c] text-[#f4f4f0] cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-          </button>
-          <a
-            href={`mailto:${PROFILE.email}`}
-            aria-label="Email Me"
-            className="p-1.5 border border-[#2d3340] bg-[#08090c] text-[#f4f4f0]"
-          >
-            <Mail className="w-3.5 h-3.5" />
-          </a>
-        </div>
+        <button
+          type="button"
+          onClick={handleDownloadPDF}
+          disabled={isDownloading}
+          className="btn-download-primary inline-flex items-center gap-1.5 px-3 py-1.5 font-mono-tech text-[10.5px] font-extrabold uppercase tracking-wider cursor-pointer disabled:opacity-60 shrink-0"
+          style={{
+            backgroundColor: "var(--accent)",
+            color: "var(--accent-ink)",
+          }}
+        >
+          {downloaded ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
+          {isDownloading ? "..." : downloaded ? "DOWNLOADED ✓" : "DOWNLOAD PDF"}
+        </button>
       </header>
 
       {/* ---------------- FIXED LEFT SIDEBAR (DESKTOP 320-340px) ---------------- */}
-      <aside className="no-print hidden lg:flex lg:w-[320px] xl:w-[340px] shrink-0 h-screen flex-col justify-between border-r border-[#1f242d] bg-[#0c0e13] blueprint-grid p-5 overflow-y-auto">
-        <div className="space-y-4">
-          {/* A. Identity Block */}
-          <div className="relative border border-[#2d3340] bg-[#08090c] p-4">
-            <span className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-[#c8ff29]" />
-            <span className="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-[#c8ff29]" />
-            <span className="absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-[#c8ff29]" />
-            <span className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-[#c8ff29]" />
-
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <span className="font-mono-tech text-[10px] tracking-[0.2em] text-[#8b949e]">
-                ID // 01
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-[#c8ff29]/35 bg-[#c8ff29]/10 font-mono-tech text-[10px] font-bold tracking-widest text-[#c8ff29]">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c8ff29] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#c8ff29]" />
-                </span>
-                OPEN TO WORK
-              </span>
-            </div>
-
-            <h1 className="text-xl font-bold tracking-tight text-[#f4f4f0]">
-              ABHIISHEK JAIN
-            </h1>
-            <p className="font-mono-tech text-[11px] font-bold tracking-wide text-[#c8ff29] mt-1">
-              FULL-STACK × AI/ML × DEVOPS
-            </p>
-          </div>
-
-          {/* B. Resume Actions */}
-          <div className="space-y-2">
-            <button
-              type="button"
-              onClick={handleDownloadPDF}
-              disabled={isDownloading}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 bg-[#c8ff29] text-[#08090c] font-mono-tech text-xs font-extrabold uppercase tracking-wider hover:bg-[#d7ff5c] active:translate-y-px transition-all disabled:opacity-60 cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2">
-                <Download className="w-4 h-4" />
-                {isDownloading ? "GENERATING PDF..." : "DOWNLOAD RESUME"}
-              </span>
-              <kbd className="px-1.5 py-0.5 text-[9px] bg-[#08090c]/15 border border-[#08090c]/25">
-                D
-              </kbd>
-            </button>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex items-center justify-between px-2.5 py-2 border border-[#2d3340] bg-[#08090c] text-[#f4f4f0] font-mono-tech text-[10.5px] font-bold uppercase tracking-wider hover:border-[#c8ff29] hover:text-[#c8ff29] transition-colors cursor-pointer"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <Printer className="w-3.5 h-3.5" />
-                  PRINT
-                </span>
-                <kbd className="text-[9px] text-[#8b949e]">P</kbd>
-              </button>
-              <div className="flex border border-[#2d3340] bg-[#08090c]">
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 font-mono-tech text-[10.5px] font-bold uppercase tracking-wider text-[#f4f4f0] hover:text-[#c8ff29] transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  EMAIL
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  title="Copy email address"
-                  aria-label="Copy email address"
-                  className="px-2 border-l border-[#2d3340] text-[#8b949e] hover:text-[#c8ff29] transition-colors cursor-pointer"
-                >
-                  {copiedEmail ? <Check className="w-3 h-3 text-[#c8ff29]" /> : <Copy className="w-3 h-3" />}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* C. Quick Information (editorial hairline list) */}
-          <div className="border-t border-[#1f242d] pt-3">
-            <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#8b949e] mb-2">
-              HIGHLIGHTS //
-            </div>
-            <div className="divide-y divide-[#1f242d] border-y border-[#1f242d]">
-              {QUICK_INFO.map((item) => (
-                <div key={item.val} className="py-1.5 flex items-baseline justify-between gap-2">
-                  <span className="font-mono-tech text-xs font-bold text-[#c8ff29] shrink-0">
-                    {item.key}
-                  </span>
-                  <span className="font-mono-tech text-[10.5px] tracking-wider text-[#f4f4f0] text-right">
-                    {item.val}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* D. Technical Stack */}
-          <div>
-            <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#8b949e] mb-2">
-              TECH STACK //
-            </div>
-            <div className="space-y-2">
-              {STACK_GROUPS.map((group) => (
-                <div key={group.label} className="flex items-start gap-2">
-                  <span className="font-mono-tech text-[9.5px] font-bold text-[#8b949e] w-10 pt-1 shrink-0">
-                    {group.label}
-                  </span>
-                  <div className="flex flex-wrap gap-1">
-                    {group.items.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-1.5 py-0.5 border border-[#2d3340] bg-[#08090c] font-mono-tech text-[10px] text-[#f4f4f0] hover:border-[#c8ff29] hover:text-[#c8ff29] transition-colors"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* E. External Links */}
-          <div className="border-t border-[#1f242d] pt-3">
-            <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#8b949e] mb-2">
-              LINKS //
-            </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1 py-2 border border-[#2d3340] bg-[#08090c] font-mono-tech text-[10.5px] font-bold text-[#f4f4f0] hover:border-[#c8ff29] hover:text-[#c8ff29] transition-colors"
-              >
-                <Github className="w-3 h-3" />
-                GitHub
-              </a>
-              <a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1 py-2 border border-[#2d3340] bg-[#08090c] font-mono-tech text-[10.5px] font-bold text-[#f4f4f0] hover:border-[#c8ff29] hover:text-[#c8ff29] transition-colors"
-              >
-                <Linkedin className="w-3 h-3" />
-                LinkedIn
-              </a>
-              <a
-                href={PROFILE.portfolio}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1 py-2 border border-[#2d3340] bg-[#08090c] font-mono-tech text-[10.5px] font-bold text-[#f4f4f0] hover:border-[#c8ff29] hover:text-[#c8ff29] transition-colors"
-              >
-                <ExternalLink className="w-3 h-3" />
-                Portfolio
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* F. Sidebar Footer */}
-        <footer className="border-t border-[#1f242d] pt-3 mt-4 grid grid-cols-2 gap-x-3 gap-y-1 font-mono-tech text-[9.5px] text-[#8b949e]">
-          <div className="flex justify-between">
-            <span>DOCUMENT:</span>
-            <span className="text-[#f4f4f0]">RESUME.PDF</span>
-          </div>
-          <div className="flex justify-between">
-            <span>FORMAT:</span>
-            <span className="text-[#f4f4f0]">A4</span>
-          </div>
-          <div className="flex justify-between">
-            <span>STATUS:</span>
-            <span className="text-[#c8ff29]">ATS READY</span>
-          </div>
-          <div className="flex justify-between">
-            <span>VERSION:</span>
-            <span className="text-[#f4f4f0]">2026</span>
-          </div>
-        </footer>
+      <aside
+        aria-label="Resume Controls & Profile"
+        className="no-print hidden lg:block lg:w-[320px] xl:w-[340px] shrink-0 h-screen border-r blueprint-grid p-5 overflow-y-auto"
+        style={{
+          borderColor: "var(--border)",
+          backgroundColor: "var(--surface)",
+        }}
+      >
+        <SidebarPanel
+          typedName={typedName}
+          typedRole={typedRole}
+          isDownloading={isDownloading}
+          downloaded={downloaded}
+          copiedEmail={copiedEmail}
+          copiedLink={copiedLink}
+          chromeTheme={chromeTheme}
+          onToggleTheme={handleToggleTheme}
+          onDownload={handleDownloadPDF}
+          onPrint={() => window.print()}
+          onCopyEmail={handleCopyEmail}
+          onShareLink={handleShareLink}
+          onTrackLink={handleTrackLink}
+        />
       </aside>
 
       {/* ---------------- MAIN RESUME PREVIEW AREA ---------------- */}
       <main
         ref={previewAreaRef}
         className={`print-stage flex-1 min-w-0 min-h-0 relative blueprint-grid flex flex-col items-center ${
-          zoomMode === "full" && isDesktop
+          zoomMode !== "fit-page" && isDesktop
             ? "overflow-auto justify-start py-6 px-4"
-            : "overflow-y-auto lg:overflow-hidden justify-center p-3 sm:p-5 lg:p-6"
+            : "overflow-y-auto lg:overflow-hidden justify-start lg:justify-center p-3 sm:p-5 lg:p-6"
         }`}
       >
-        {/* Subtle ambient spotlight behind the A4 sheet */}
+        {/* Ambient spotlight behind A4 sheet */}
         <div
           className="no-print pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 50% 48%, rgba(200, 255, 41, 0.045), transparent 58%)",
+              chromeTheme === "dark"
+                ? "radial-gradient(circle at 50% 48%, rgba(200, 255, 41, 0.05), transparent 58%)"
+                : "radial-gradient(circle at 50% 48%, rgba(22, 163, 74, 0.05), transparent 58%)",
           }}
         />
 
-        {/* Subtle floating document metadata + optional zoom toggle (desktop) */}
-        <div className="no-print hidden lg:flex items-center justify-between w-full max-w-[840px] mb-2.5 px-1 font-mono-tech text-[10px] tracking-[0.18em] text-[#8b949e] relative z-10">
+        {/* Desktop Zoom Toolbar */}
+        <div
+          className="no-print hidden lg:flex items-center justify-between w-full max-w-[840px] mb-2.5 px-1 font-mono-tech text-[10px] tracking-[0.14em] relative z-10"
+          style={{ color: "var(--muted)" }}
+        >
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 bg-[#c8ff29]" />
-            <span>A4 PORTRAIT · 210 × 297 MM · ATS VERIFIED</span>
+            <span className="w-1.5 h-1.5" style={{ backgroundColor: "var(--accent)" }} />
+            <span>A4 PORTRAIT · 210 × 297 MM · {Math.round(scale * 100)}%</span>
           </div>
-          <button
-            type="button"
-            onClick={() => setZoomMode((m) => (m === "fit" ? "full" : "fit"))}
-            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-[#2d3340] bg-[#0c0e13] text-[#f4f4f0] hover:border-[#c8ff29] hover:text-[#c8ff29] transition-colors cursor-pointer"
-          >
-            {zoomMode === "fit" ? <Maximize2 className="w-3 h-3" /> : <Minimize2 className="w-3 h-3" />}
-            <span>{zoomMode === "fit" ? `FIT (${Math.round(scale * 100)}%)` : "100% A4"}</span>
-            <kbd className="text-[9px] text-[#8b949e] ml-0.5">Z</kbd>
-          </button>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={zoomOut}
+              aria-label="Zoom out"
+              title="Zoom out (-)"
+              className="p-1 border cursor-pointer"
+              style={{
+                borderColor: "var(--border-strong)",
+                backgroundColor: "var(--surface)",
+                color: "var(--text)",
+              }}
+            >
+              <ZoomOut className="w-3 h-3" />
+            </button>
+            <button
+              type="button"
+              onClick={zoomIn}
+              aria-label="Zoom in"
+              title="Zoom in (+)"
+              className="p-1 border cursor-pointer"
+              style={{
+                borderColor: "var(--border-strong)",
+                backgroundColor: "var(--surface)",
+                color: "var(--text)",
+              }}
+            >
+              <ZoomIn className="w-3 h-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomMode("fit-width")}
+              className="inline-flex items-center gap-1 px-2 py-1 border cursor-pointer"
+              style={{
+                borderColor: zoomMode === "fit-width" ? "var(--accent)" : "var(--border-strong)",
+                backgroundColor: "var(--surface)",
+                color: zoomMode === "fit-width" ? "var(--accent)" : "var(--text)",
+              }}
+            >
+              <Maximize2 className="w-3 h-3" />
+              <span>FIT WIDTH</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomMode("fit-page")}
+              className="inline-flex items-center gap-1 px-2 py-1 border cursor-pointer"
+              style={{
+                borderColor: zoomMode === "fit-page" ? "var(--accent)" : "var(--border-strong)",
+                backgroundColor: "var(--surface)",
+                color: zoomMode === "fit-page" ? "var(--accent)" : "var(--text)",
+              }}
+            >
+              <Minimize2 className="w-3 h-3" />
+              <span>FIT PAGE</span>
+              <kbd className="text-[9px] ml-0.5" style={{ color: "var(--muted)" }}>
+                Z
+              </kbd>
+            </button>
+          </div>
         </div>
 
-        {/* Centered A4 Resume Sheet */}
+        {/* Centered A4 Resume Sheet (Shown FIRST above the fold on mobile & desktop) */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.45, delay: prefersReducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
           className="a4-scale-wrapper shrink-0 relative z-10"
           style={
             isDesktop
@@ -451,22 +485,34 @@ export default function App() {
           </div>
         </motion.div>
 
-        {/* Mobile Footer Links */}
-        <div className="no-print lg:hidden w-full max-w-[794px] mt-4 pt-3 border-t border-[#1f242d] flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-[#8b949e]">
-          <span>RESUME.PDF · A4 · ATS READY</span>
-          <div className="flex items-center gap-3">
-            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-[#c8ff29]">
-              GitHub <ArrowUpRight className="w-3 h-3" />
-            </a>
-            <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-[#c8ff29]">
-              LinkedIn <ArrowUpRight className="w-3 h-3" />
-            </a>
-            <a href={PROFILE.portfolio} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-[#c8ff29]">
-              Portfolio <ArrowUpRight className="w-3 h-3" />
-            </a>
-          </div>
-        </div>
+        {/* Mobile: Sidebar content (actions, highlights, tech stack, links, QR) placed BELOW the resume */}
+        <section
+          aria-label="Resume Controls & Highlights"
+          className="no-print lg:hidden w-full max-w-[794px] mt-5 border p-4"
+          style={{
+            borderColor: "var(--border)",
+            backgroundColor: "var(--surface)",
+          }}
+        >
+          <SidebarPanel
+            typedName={typedName}
+            typedRole={typedRole}
+            isDownloading={isDownloading}
+            downloaded={downloaded}
+            copiedEmail={copiedEmail}
+            copiedLink={copiedLink}
+            chromeTheme={chromeTheme}
+            onToggleTheme={handleToggleTheme}
+            onDownload={handleDownloadPDF}
+            onPrint={() => window.print()}
+            onCopyEmail={handleCopyEmail}
+            onShareLink={handleShareLink}
+            onTrackLink={handleTrackLink}
+          />
+        </section>
       </main>
+
+      <Analytics />
     </div>
   );
 }

@@ -3,11 +3,27 @@
 :root {
   --bg: #08090c;
   --surface: #0c0e13;
+  --surface-alt: #08090c;
   --border: #1f242d;
   --border-strong: #2d3340;
   --text: #f4f4f0;
-  --muted: #8b949e;
-  --lime: #c8ff29;
+  --muted: #9aa3ad;
+  --accent: #c8ff29;
+  --accent-ink: #08090c;
+  --grid-line: rgba(255, 255, 255, 0.035);
+}
+
+.chrome-light {
+  --bg: #eef0f3;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #d1d5db;
+  --border-strong: #9ca3af;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #16a34a;
+  --accent-ink: #ffffff;
+  --grid-line: rgba(15, 23, 42, 0.045);
 }
 
 html,
@@ -28,9 +44,28 @@ body {
 
 .blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+/* Accessible keyboard focus states */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Primary download CTA subtle pulse/glow on hover */
+.btn-download-primary {
+  transition: transform 140ms ease, box-shadow 200ms ease, filter 150ms ease;
+}
+.btn-download-primary:hover:not(:disabled) {
+  box-shadow: 0 0 22px rgba(200, 255, 41, 0.38);
+  filter: brightness(1.04);
+}
+.btn-download-primary:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 /* Pure-hex A4 sheet styles (avoids Tailwind v4 oklch() incompatibilities in html2canvas) */
@@ -39,7 +74,10 @@ body {
   min-height: 1123px;
   background-color: #ffffff;
   color: #1e293b;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.72),
+    0 0 42px rgba(200, 255, 41, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
   font-family: "Georgia", "Times New Roman", serif;
   box-sizing: border-box;
 }
@@ -55,6 +93,16 @@ body {
     width: 100%;
     min-height: auto;
     padding: 22px 18px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
