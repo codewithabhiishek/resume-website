@@ -2,28 +2,28 @@
 
 :root {
   --bg: #08090c;
-  --surface: #0c0e13;
-  --surface-alt: #08090c;
-  --border: #1f242d;
-  --border-strong: #2d3340;
+  --surface: #0b0d12;
+  --surface-alt: #10131a;
+  --border: #1c212b;
+  --border-strong: #2b3240;
   --text: #f4f4f0;
-  --muted: #9aa3ad;
+  --muted: #98a1ac;
   --accent: #c8ff29;
   --accent-ink: #08090c;
-  --grid-line: rgba(255, 255, 255, 0.035);
+  --grid-line: rgba(255, 255, 255, 0.022);
 }
 
 .chrome-light {
   --bg: #eef0f3;
   --surface: #ffffff;
   --surface-alt: #f8fafc;
-  --border: #d1d5db;
-  --border-strong: #9ca3af;
+  --border: #d5dae2;
+  --border-strong: #aeb6c4;
   --text: #0f172a;
   --muted: #475569;
-  --accent: #16a34a;
+  --accent: #15803d;
   --accent-ink: #ffffff;
-  --grid-line: rgba(15, 23, 42, 0.045);
+  --grid-line: rgba(15, 23, 42, 0.03);
 }
 
 html,
@@ -36,6 +36,24 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Thin custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
 }
 
 .font-mono-tech {
@@ -49,6 +67,24 @@ body {
   background-size: 40px 40px;
 }
 
+.stage-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.015) 0px,
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.stage-vignette {
+  background: radial-gradient(circle at 50% 48%, transparent 48%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.chrome-light .stage-vignette {
+  background: radial-gradient(circle at 50% 48%, transparent 55%, rgba(15, 23, 42, 0.08) 100%);
+}
+
 /* Accessible keyboard focus states */
 a:focus-visible,
 button:focus-visible {
@@ -56,12 +92,21 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* Refined 150ms hover/focus border glow */
+.btn-refined {
+  transition: border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.btn-refined:hover:not(:disabled) {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 12px rgba(200, 255, 41, 0.14);
+}
+
 /* Primary download CTA subtle pulse/glow on hover */
 .btn-download-primary {
-  transition: transform 140ms ease, box-shadow 200ms ease, filter 150ms ease;
+  transition: transform 150ms ease, box-shadow 180ms ease, filter 150ms ease;
 }
 .btn-download-primary:hover:not(:disabled) {
-  box-shadow: 0 0 22px rgba(200, 255, 41, 0.38);
+  box-shadow: 0 0 24px rgba(200, 255, 41, 0.36);
   filter: brightness(1.04);
 }
 .btn-download-primary:active:not(:disabled) {
@@ -75,8 +120,9 @@ button:focus-visible {
   background-color: #ffffff;
   color: #1e293b;
   box-shadow:
-    0 28px 80px rgba(0, 0, 0, 0.72),
-    0 0 42px rgba(200, 255, 41, 0.08),
+    0 32px 90px rgba(0, 0, 0, 0.78),
+    0 8px 24px rgba(0, 0, 0, 0.45),
+    0 0 64px rgba(200, 255, 41, 0.1),
     0 0 0 1px rgba(255, 255, 255, 0.08);
   font-family: "Georgia", "Times New Roman", serif;
   box-sizing: border-box;
