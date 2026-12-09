@@ -66,19 +66,37 @@ export function A4ResumeSheet({ sheetRef }: A4ResumeSheetProps) {
         >
           <span>{PROFILE.phone}</span>
           <span>|</span>
-          <a href={`mailto:${PROFILE.email}`} style={{ color: "#0f172a", textDecoration: "underline" }}>
+          <a
+            href={`mailto:${PROFILE.email}`}
+            style={{ color: "#0f172a", textDecoration: "underline" }}
+          >
             {PROFILE.email}
           </a>
           <span>|</span>
-          <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" style={{ color: "#0f172a", textDecoration: "underline" }}>
+          <a
+            href={PROFILE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "#0f172a", textDecoration: "underline" }}
+          >
             LinkedIn
           </a>
           <span>|</span>
-          <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" style={{ color: "#0f172a", textDecoration: "underline" }}>
+          <a
+            href={PROFILE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "#0f172a", textDecoration: "underline" }}
+          >
             GitHub
           </a>
           <span>|</span>
-          <a href={PROFILE.portfolio} target="_blank" rel="noopener noreferrer" style={{ color: "#0f172a", textDecoration: "underline" }}>
+          <a
+            href={PROFILE.portfolio}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "#0f172a", textDecoration: "underline" }}
+          >
             Portfolio
           </a>
         </div>
@@ -89,9 +107,27 @@ export function A4ResumeSheet({ sheetRef }: A4ResumeSheetProps) {
         <h2 style={sectionHeadingStyle}>Education</h2>
         {EDUCATION.map((edu, idx) => (
           <div key={edu.school} style={{ marginBottom: idx === 0 ? "4px" : 0 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "2px 8px" }}>
-              <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#0f172a" }}>{edu.school}</span>
-              <span style={{ fontSize: "11.5px", color: "#1e293b" }}>{edu.period}</span>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: "2px 8px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "12.5px",
+                  fontWeight: 700,
+                  color: "#0f172a",
+                }}
+              >
+                {edu.school}
+              </span>
+              <span style={{ fontSize: "11.5px", color: "#1e293b" }}>
+                {edu.period}
+              </span>
             </div>
             <div
               style={{
@@ -118,7 +154,12 @@ export function A4ResumeSheet({ sheetRef }: A4ResumeSheetProps) {
         <div style={{ fontSize: "11.5px", lineHeight: 1.42, color: "#1e293b" }}>
           {SKILLS.map((group) => (
             <div key={group.category}>
-              <strong style={{ color: "#0f172a" }}>{group.category === "DevOps & Cloud" ? "DevOps" : group.category}:</strong>{" "}
+              <strong style={{ color: "#0f172a" }}>
+                {group.category === "DevOps & Cloud"
+                  ? "DevOps"
+                  : group.category}
+                :
+              </strong>{" "}
               {group.items.join(", ")}
             </div>
           ))}
@@ -129,14 +170,43 @@ export function A4ResumeSheet({ sheetRef }: A4ResumeSheetProps) {
       <section style={{ marginBottom: "10px" }}>
         <h2 style={sectionHeadingStyle}>Experience</h2>
         <div>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "2px 8px" }}>
-            <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#0f172a" }}>{EXPERIENCE.role}</span>
-            <span style={{ fontSize: "11.5px", color: "#1e293b" }}>{EXPERIENCE.period}</span>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+              gap: "2px 8px",
+            }}
+          >
+            <span
+              style={{ fontSize: "12.5px", fontWeight: 700, color: "#0f172a" }}
+            >
+              {EXPERIENCE.role}
+            </span>
+            <span style={{ fontSize: "11.5px", color: "#1e293b" }}>
+              {EXPERIENCE.period}
+            </span>
           </div>
-          <div style={{ fontSize: "11.5px", fontStyle: "italic", color: "#334155", marginBottom: "3px" }}>
+          <div
+            style={{
+              fontSize: "11.5px",
+              fontStyle: "italic",
+              color: "#334155",
+              marginBottom: "3px",
+            }}
+          >
             {EXPERIENCE.company}
           </div>
-          <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "11.3px", lineHeight: 1.38, color: "#1e293b" }}>
+          <ul
+            style={{
+              margin: 0,
+              paddingLeft: "18px",
+              fontSize: "11.3px",
+              lineHeight: 1.38,
+              color: "#1e293b",
+            }}
+          >
             {EXPERIENCE.bullets.map((b) => (
               <li key={b}>{b}</li>
             ))}
@@ -158,32 +228,80 @@ export function A4ResumeSheet({ sheetRef }: A4ResumeSheetProps) {
         <h2 style={sectionHeadingStyle}>Projects</h2>
         {PROJECTS.map((proj, idx) => (
           <div key={proj.id} style={{ marginBottom: idx === 0 ? "7px" : 0 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "2px 8px" }}>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: "2px 8px",
+              }}
+            >
               <div style={{ fontSize: "12px", color: "#0f172a", minWidth: 0 }}>
-                <strong style={{ textDecoration: "underline" }}>{proj.name}</strong>{" "}
+                <strong style={{ textDecoration: "underline" }}>
+                  {proj.name}
+                </strong>{" "}
                 <span style={{ color: "#475569" }}>|</span>{" "}
-                <span style={{ fontStyle: "italic", fontSize: "11px", color: "#334155" }}>
+                <span
+                  style={{
+                    fontStyle: "italic",
+                    fontSize: "11px",
+                    color: "#334155",
+                  }}
+                >
                   {proj.stack.join(", ")}
                 </span>
               </div>
-              <span style={{ fontSize: "11.5px", color: "#1e293b", whiteSpace: "nowrap" }}>{proj.year}</span>
+              <span
+                style={{
+                  fontSize: "11.5px",
+                  color: "#1e293b",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {proj.year}
+              </span>
             </div>
-            <ul style={{ margin: "2px 0 0 0", paddingLeft: "18px", fontSize: "11.3px", lineHeight: 1.38, color: "#1e293b" }}>
+            <ul
+              style={{
+                margin: "2px 0 0 0",
+                paddingLeft: "18px",
+                fontSize: "11.3px",
+                lineHeight: 1.38,
+                color: "#1e293b",
+              }}
+            >
               {proj.bullets.map((b) => (
                 <li key={b}>{b}</li>
               ))}
               {idx === 1 && (
                 <>
                   <li>
-                    <strong style={{ color: "#0f172a" }}>Additional Projects:</strong> 20+ live, working apps (full-stack, AI/ML, cloud) — see all at{" "}
-                    <a href={PROFILE.portfolio} target="_blank" rel="noopener noreferrer" style={{ color: "#0f172a", textDecoration: "underline" }}>
+                    <strong style={{ color: "#0f172a" }}>
+                      Additional Projects:
+                    </strong>{" "}
+                    20+ live, working apps (full-stack, AI/ML, cloud) — see all
+                    at{" "}
+                    <a
+                      href={PROFILE.portfolio}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "#0f172a", textDecoration: "underline" }}
+                    >
                       abhiishek.is-a.dev
                     </a>
                     .
                   </li>
                   <li>
-                    <strong style={{ color: "#0f172a" }}>Open Source:</strong> Contributor to Argo CD (Docker Hub webhook parser, namespace validation UX) —{" "}
-                    <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" style={{ color: "#0f172a", textDecoration: "underline" }}>
+                    <strong style={{ color: "#0f172a" }}>Open Source:</strong>{" "}
+                    Contributor to Argo CD (Docker Hub webhook parser, namespace
+                    validation UX) —{" "}
+                    <a
+                      href={PROFILE.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "#0f172a", textDecoration: "underline" }}
+                    >
                       GitHub
                     </a>
                     .
@@ -199,37 +317,89 @@ export function A4ResumeSheet({ sheetRef }: A4ResumeSheetProps) {
       <section style={{ marginBottom: "10px" }}>
         <h2 style={sectionHeadingStyle}>Leadership</h2>
         {LEADERSHIP.map((item, idx) => (
-          <div key={item.title} style={{ marginBottom: idx < LEADERSHIP.length - 1 ? "5px" : 0 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
-              <span style={{ fontSize: "12px", fontWeight: 700, color: "#0f172a" }}>
+          <div
+            key={item.title}
+            style={{ marginBottom: idx < LEADERSHIP.length - 1 ? "5px" : 0 }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: "8px",
+              }}
+            >
+              <span
+                style={{ fontSize: "12px", fontWeight: 700, color: "#0f172a" }}
+              >
                 {item.title}
                 {item.year === "2026" && (
                   <>
                     {" "}
-                    <span style={{ color: "#475569", fontWeight: 400 }}>|</span>{" "}
-                    <span style={{ fontStyle: "italic", fontWeight: 400, fontSize: "11.2px", color: "#334155" }}>
+                    <span style={{ color: "#475569", fontWeight: 400 }}>
+                      |
+                    </span>{" "}
+                    <span
+                      style={{
+                        fontStyle: "italic",
+                        fontWeight: 400,
+                        fontSize: "11.2px",
+                        color: "#334155",
+                      }}
+                    >
                       {item.org}
                     </span>
                   </>
                 )}
               </span>
               {item.year !== "INT'L" && (
-                <span style={{ fontSize: "11.5px", color: "#1e293b", whiteSpace: "nowrap" }}>{item.year}</span>
+                <span
+                  style={{
+                    fontSize: "11.5px",
+                    color: "#1e293b",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {item.year}
+                </span>
               )}
             </div>
             {item.year === "2025" && (
-              <div style={{ fontSize: "11.2px", fontStyle: "italic", color: "#334155", marginBottom: "2px" }}>
+              <div
+                style={{
+                  fontSize: "11.2px",
+                  fontStyle: "italic",
+                  color: "#334155",
+                  marginBottom: "2px",
+                }}
+              >
                 {item.org}
               </div>
             )}
             {item.points.length > 1 ? (
-              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "11.3px", lineHeight: 1.36, color: "#1e293b" }}>
+              <ul
+                style={{
+                  margin: 0,
+                  paddingLeft: "18px",
+                  fontSize: "11.3px",
+                  lineHeight: 1.36,
+                  color: "#1e293b",
+                }}
+              >
                 {item.points.map((pt) => (
                   <li key={pt}>{pt}</li>
                 ))}
               </ul>
             ) : (
-              <div style={{ fontSize: "11.3px", fontStyle: "italic", color: "#1e293b" }}>{item.points[0]}</div>
+              <div
+                style={{
+                  fontSize: "11.3px",
+                  fontStyle: "italic",
+                  color: "#1e293b",
+                }}
+              >
+                {item.points[0]}
+              </div>
             )}
           </div>
         ))}
@@ -241,7 +411,8 @@ export function A4ResumeSheet({ sheetRef }: A4ResumeSheetProps) {
         <div style={{ fontSize: "11.5px", lineHeight: 1.45, color: "#1e293b" }}>
           {CERTIFICATIONS.map((c) => (
             <div key={c.name}>
-              <strong style={{ color: "#0f172a" }}>{c.name}</strong> – {c.issuer}, {c.date}
+              <strong style={{ color: "#0f172a" }}>{c.name}</strong> –{" "}
+              {c.issuer}, {c.date}
             </div>
           ))}
         </div>

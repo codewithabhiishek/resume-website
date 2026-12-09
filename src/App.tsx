@@ -40,7 +40,7 @@ export default function App() {
   const [zoomMode, setZoomMode] = useState<ZoomMode>("fit-page");
   const [scale, setScale] = useState(1);
   const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true,
   );
 
   // Subtle boot-up typing effect (< 1.0s), skipped for prefers-reduced-motion
@@ -253,7 +253,14 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      )
+        return;
       const k = e.key.toLowerCase();
       if (k === "d") {
         e.preventDefault();
